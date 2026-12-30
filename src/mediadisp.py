@@ -81,6 +81,8 @@ class MediaDisp:
 def parseArgs():
     import argparse
     parser = argparse.ArgumentParser()
+    parser.add_argument("--daemon", action="store_true",
+        help='Run in the background using python-daemon.')
     parser.add_argument("--no-network", "-n", dest="network", action="store_const",
         const=False, default=True,
         help='Disable network requests')
@@ -89,8 +91,7 @@ def parseArgs():
 
     return parser.parse_args()
 
-if __name__ == "__main__":
-    args = parseArgs()
+def run(args):
     starttime = datetime.now()
     frames = 0
 
@@ -109,3 +110,18 @@ if __name__ == "__main__":
         if args.tlimit:
             diff = datetime.now() - starttime
             print("Frames: %i FPS: %s" % (frames, frames / diff.seconds))
+
+if __name__ == "__main__":
+    args = parseArgs()
+    if args.daemon:
+        try:
+            from daemon import DaemonContext
+        except ImportError:
+            sys.exit("--daemon requires python-daemon. Install it with 'python -m pip install python-daemon'.")
+
+        # Keep relative image and font paths valid. Open the display and
+        # start the MQTT clients only after detaching.
+        with DaemonContext(working_directory=os.getcwd(), detach_process=True, umask=0o077):
+            run(args)
+    else:
+        run(args)

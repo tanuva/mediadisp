@@ -17,7 +17,7 @@ aptitude install python-dev libjpeg-dev
 
 Packages from pip:
 ```
-pip install -r requirements.txt`
+pip install -r requirements.txt
 ```
 
 Running
@@ -26,6 +26,18 @@ Running
 ```
 python src/mediadisp.py
 ```
+
+To run in the background on POSIX systems, install the optional
+`python-daemon` package and start from the directory containing the layouts
+and font:
+
+```
+python -m pip install python-daemon
+python src/mediadisp.py --daemon
+```
+
+Send `SIGTERM` to the daemon to stop it. Use the foreground command above
+to see console output or when running under a service manager.
 
 Customization
 =============
